@@ -1,0 +1,53 @@
+# --- Secrets ---
+.env
+.env.*
+*.key
+*.pem
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+dist/
+build/
+
+# --- Virtualenv ---
+venv/
+.venv/
+env/
+ENV/
+
+# --- OS / Editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Logs ---
+*.log
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- RAG artifacts / data ---
+indexes/
+data/**/.*          # hidden files inside data (optional)
+*.faiss
+*_store.pkl
+*.pkl
+
+# --- HuggingFace / Transformers caches ---
+.cache/
+**/.cache/
+**/hf_cache/
+**/transformers_cache/
+
+# Common default HF locations (optional; useful if you don’t want to commit them)
+~/.cache/huggingface/
+~/.cache/torch/
+
+# --- Torch / CUDA cache ---
+**/.nv/

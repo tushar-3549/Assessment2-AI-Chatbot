@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Mysoft Heaven (BD) Ltd. RAG Chatbot</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 900px;
+        margin: 30px auto;
+      }
+      #log {
+        border: 1px solid #ddd;
+        padding: 12px;
+        height: 420px;
+        overflow: auto;
+        border-radius: 8px;
+      }
+      .u {
+        margin: 10px 0;
+      }
+      .a {
+        margin: 10px 0;
+        background: #f7f7f7;
+        padding: 10px;
+        border-radius: 8px;
+      }
+      small {
+        color: #555;
+      }
+      input {
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+      }
+      button {
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: 1px solid #333;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Mysoft Heaven (BD) Ltd. – Document-grounded Chatbot</h2>
+    <p>
+      <small>Note: Bot only <b>data/mysoft/</b> ফোল্ডারের ডকুমেন্ট ব্যবহার করে উত্তর দেবে। Unsupported হলে fallback দেখাবে।</small>
+    </p>
+
+    <div id="log"></div>
+    <br />
+    <input id="msg" style="width:78%;" placeholder="Ask about Mysoft docs..." />
+    <button onclick="send()">Send</button>
+
+    <script>
+      const session_id = 'web-demo'
+      
+      function add(cls, html) {
+        const div = document.createElement('div')
+        div.className = cls
+        div.innerHTML = html
+        document.getElementById('log').appendChild(div)
+        document.getElementById('log').scrollTop = 1e9
+      }
+      
+      async function send() {
+        const input = document.getElementById('msg')
+        const msg = input.value.trim()
+        if (!msg) return
+        add('u', '<b>You:</b> ' + msg)
+        input.value = ''
+      
+        const res = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id, message: msg })
+        })
+      
+        const data = await res.json()
+      
+        let citeText = ''
+        if (data.citations && data.citations.length) {
+          const top = data.citations
+            .slice(0, 3)
+            .map((c) => `${c.source} p${c.page ?? '?'}`)
+            .join(', ')
+          citeText = `<br/><small>confidence: ${data.confidence} | top_score: ${Number(data.top_score).toFixed(3)} | cites: ${top}</small>`
+        } else {
+          citeText = `<br/><small>confidence: ${data.confidence} | top_score: ${Number(data.top_score).toFixed(3)}</small>`
+        }
+      
+        add('a', '<b>Bot:</b> ' + (data.answer || '').replaceAll('\n', '<br/>') + citeText)
+      }
+      
+      // Enter key support
+      document.getElementById('msg').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') send()
+      })
+    </script>
+  </body>
+</html>
